@@ -12,6 +12,25 @@ import sys
 LINE = "She keeps twelve branches named final, three named final-final, and production still runs on the one called test-do-not-use."
 
 
+def validate_entry(text):
+    """Reject entries that cannot be graded as a single line of text.
+
+    The entry must be 1-180 characters, UTF-8 encodable, and not
+    whitespace-only. Raises SystemExit with a clear message otherwise.
+    """
+    if not isinstance(text, str):
+        raise SystemExit("entry must be a string")
+    if not 1 <= len(text) <= 180:
+        raise SystemExit("entry must be 1-180 characters, got %d" % len(text))
+    if not text.strip():
+        raise SystemExit("entry must not be whitespace-only")
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise SystemExit("entry must be UTF-8 encodable")
+    return text
+
+
 def resolve_output_path():
     if os.environ.get("ENTRY_OUTPUT"):
         return os.environ["ENTRY_OUTPUT"]
@@ -26,6 +45,7 @@ def resolve_output_path():
 
 
 def main():
+    validate_entry(LINE)
     path = resolve_output_path()
     parent = os.path.dirname(path)
     if parent:
